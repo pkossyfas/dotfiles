@@ -6,6 +6,7 @@
 	preloadindex = true
 	editor = vim
 	pager = less -F -X
+	symlinks = true
 
 [gc]
 	auto = 256
@@ -26,3 +27,6 @@
 
 [pull]
 	rebase = true
+
+[url "git@github.com:"]
+	insteadOf = https://github.com/

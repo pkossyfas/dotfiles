@@ -10,8 +10,8 @@ HISTCONTROL=ignoreboth
 shopt -s histappend
 
 # for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
-HISTSIZE=50000
-HISTFILESIZE=50000
+HISTSIZE=100000
+HISTFILESIZE=100000
 HISTTIMEFORMAT="%d/%m/%y %T "
 
 ###############
@@ -31,6 +31,8 @@ alias la='ls -A'
 alias l='ls -CF'
 
 # kube prompt
+alias k=kubectl
+complete -o default -F __start_kubectl k
 alias ko="starship toggle kubernetes"
 
 # kube related
@@ -78,9 +80,9 @@ kwatch() {
     fi    
 }
 
-# cleanup (pull latest master from origin, delete gone branches, run gc) all Workable's repos
-gitcleanup-workable() {
-    echo -e "\033[33m#### This script syncs all workable related repos with the origin ####\033[0m"
+# cleanup (pull latest master from origin, delete gone branches, run gc) all elastic's repos
+gitcleanup-elastic() {
+    echo -e "\033[33m#### This script syncs all elastic related repos with the origin ####\033[0m"
     echo -e "\n\033[31mWARNING:\033[0m Not commited changes will be removed."
     read -p 'Are you sure you want to continue (y/n): ' answer1
 
@@ -88,8 +90,8 @@ gitcleanup-workable() {
     then
         sleep 2s
 	    CUR_DIR=$(pwd)
- 	    echo -e "\n\033[1mPulling the latest changes for all Workable's repositories...\033[0m"
-	    for i in $(find ~/git-repos/Workable -name ".git" | sed -e 's/.git$//'); do
+ 	    echo -e "\n\033[1mPulling the latest changes for all elastic's repositories...\033[0m"
+	    for i in $(find ~/git-repos/elastic -name ".git" | sed -e 's/.git$//'); do
         		echo "";
         		echo -e "\033[33m"--\>$i"\033[0m";
 	    	cd "$i";
@@ -110,40 +112,91 @@ gitcleanup-workable() {
     fi
 }
 
+################################
+######## vault function ########
+################################
+
+function svault() {
+    # The python script will properly escape all output for use with eval.
+    eval "$(python3 "/Users/pkossyfas/git-repos/elastic/infra/flavortown/vault-select-helper/vault-select-helper.py" "${@}")"
+}
+
+############
+### PATH ###
+############
+
+# add brew path first
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# add go path
+export PATH="$HOME/go/bin:$PATH"
+
+# pyenv
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init -)"
+
+# add node path (nvm is lazy-loaded on first use to keep startup fast)
+export NVM_DIR="$HOME/.nvm"
+export PATH="$NVM_DIR/versions/node/v24.18.0/bin:$PATH"
+nvm() {
+    unset -f nvm
+    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+    nvm "$@"
+}
+
 #######################
 ### Autocompletions ###
 #######################
 
+# git
+source ~/.git-completion.bash
+
 # gcloud plugins
-source "/usr/local/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/path.bash.inc"
+source "/opt/homebrew/share/google-cloud-sdk/completion.bash.inc"
+
+# aws cli v2
+complete -C '/usr/local/bin/aws_completer' aws
 
 # k8s related
 source <(kubectl completion bash)
-source <(helm completion bash)
-source <(stern --completion=bash)
-source <(flux completion bash)
+# source <(helm completion bash)
+# source <(stern --completion=bash)
+# source <(flux completion bash)
 
 # terraform/terragrunt
 complete -C /usr/local/bin/terraform terraform
-complete -C /usr/local/bin/terraform terragrunt
+# complete -C /usr/local/bin/terraform terragrunt
 
-# fuzzy finder
-[ -f ~/.fzf.bash ] && source ~/.fzf.bash
+complete -C /usr/local/bin/vault vault
+
+# Set up fzf key bindings and fuzzy completion
+eval "$(fzf --bash)"
 
 # github cli
 eval "$(gh completion -s bash)"
+
+# mkictl
+source <(mkictl completion bash)
+
+# ecctl
+source <(ecctl generate completions)
+
+# cloudflare cli
+source <(cf complete bash)
 
 ################
 # Use starship #
 ################
 eval "$(starship init bash)"
 
-complete -A directory cdgitworkable
+complete -A directory cdgitelastic
 
-# z fast jump-list directories
-. ~/z.sh
+# # z fast jump-list directories
+# . ~/z.sh
 
-# pyenv
-export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
+# direnv
+eval "$(direnv hook bash)"
+
+. "$HOME/.local/bin/env"

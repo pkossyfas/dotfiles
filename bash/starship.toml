@@ -39,7 +39,7 @@ show_always = true
 [kubernetes]
 disabled = true
 #⎈ 󰠳 ﴱ
-symbol = "󰠳"
+symbol = "󰠳" 
 #format = '[[$symbol](blue) [$context](dimmed purple):[$namespace](green)](cyan) '
 #format = '[\[[$symbol](blue) [$context](dimmed purple):[$namespace](green)\]](cyan) '
 format = '[\([$symbol](blue) [$context](dimmed purple):[$namespace](green)\)](cyan) '
@@ -140,3 +140,4 @@ symbol = " "
 
 [scala]
 symbol = " "
+
